@@ -159,8 +159,10 @@ class MainActivity : Activity() {
         resultText.textDirection = View.TEXT_DIRECTION_LTR
         resultText.gravity = Gravity.RIGHT
         resultText.setTextIsSelectable(true)
+        resultText.gravity = Gravity.BOTTOM or Gravity.RIGHT
+        resultText.minHeight = dp(92)
         scroller.addView(resultText, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        card.addView(scroller, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(120)))
+        card.addView(scroller, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(100)))
 
         val statusRow = LinearLayout(this)
         statusRow.orientation = LinearLayout.HORIZONTAL
@@ -269,19 +271,21 @@ class MainActivity : Activity() {
         K(label, desc, text, wrap, kind)
 
     private fun pageOne(): List<List<K>> = listOf(
-        listOf(key("C", "k:clear", kind = 1), key("⌫", "k:back", kind = 2), key("(", "k:lpar", "("), key(")", "k:rpar", ")"), key("÷", "k:div", "÷", kind = 3)),
-        listOf(key("7", "k:7", "7"), key("8", "k:8", "8"), key("9", "k:9", "9"), key("%", "k:pct", "%"), key("×", "k:mul", "×", kind = 3)),
-        listOf(key("4", "k:4", "4"), key("5", "k:5", "5"), key("6", "k:6", "6"), key("1/x", "k:inv", wrap = "1/("), key("−", "k:sub", "−", kind = 3)),
-        listOf(key("1", "k:1", "1"), key("2", "k:2", "2"), key("3", "k:3", "3"), key("x!", "k:fact", "!"), key("+", "k:add", "+", kind = 3)),
-        listOf(key("0", "k:0", "0"), key(".", "k:dot", "."), key("Ans", "k:ans", "Ans"), key("π", "k:pi", "π"))
+        listOf(key("C", "k:clear", kind = 1), key("←", "k:back", kind = 2), key("(", "k:lpar", "("), key(")", "k:rpar", ")"), key("÷", "k:div", "÷", kind = 3), key("^", "k:pow", "^", kind = 3)),
+        listOf(key("7", "k:7", "7"), key("8", "k:8", "8"), key("9", "k:9", "9"), key("×", "k:mul", "×", kind = 3), key("√", "k:sqrt", wrap = "√("), key("∛", "k:cbrt", wrap = "∛(")),
+        listOf(key("4", "k:4", "4"), key("5", "k:5", "5"), key("6", "k:6", "6"), key("−", "k:sub", "−", kind = 3), key("%", "k:pct", "%"), key("x!", "k:fact", "!")),
+        listOf(key("1", "k:1", "1"), key("2", "k:2", "2"), key("3", "k:3", "3"), key("+", "k:add", "+", kind = 3), key("mod", "k:mod", " mod ", kind = 3), key("1/x", "k:inv", wrap = "1/(")),
+        listOf(key("0", "k:0", "0"), key(".", "k:dot", "."), key("Ans", "k:ans", "Ans"), key("π", "k:pi", "π"), key("e", "k:e", "e"), key("ⁿ√", "k:nroot", " root ", kind = 3)),
+        listOf(key("sin", "k:sin", wrap = "sin("), key("cos", "k:cos", wrap = "cos("), key("tan", "k:tan", wrap = "tan("), key("sin⁻¹", "k:asin", wrap = "asin("), key("cos⁻¹", "k:acos", wrap = "acos("), key("tan⁻¹", "k:atan", wrap = "atan("))
     )
 
     private fun pageTwo(): List<List<K>> = listOf(
-        listOf(key("x^y", "k:pow", "^", kind = 3), key("ⁿ√", "k:nroot", " root ", kind = 3), key("√", "k:sqrt", wrap = "√("), key("∛", "k:cbrt", wrap = "∛("), key("mod", "k:mod", " mod ", kind = 3)),
-        listOf(key("sin", "k:sin", wrap = "sin("), key("cos", "k:cos", wrap = "cos("), key("tan", "k:tan", wrap = "tan("), key("π", "k:pi2", "π"), key("e", "k:e", "e")),
-        listOf(key("sin⁻¹", "k:asin", wrap = "asin("), key("cos⁻¹", "k:acos", wrap = "acos("), key("tan⁻¹", "k:atan", wrap = "atan("), key("ln", "k:ln", wrap = "ln("), key("log", "k:log", wrap = "log(")),
-        listOf(key("sinh", "k:sinh", wrap = "sinh("), key("cosh", "k:cosh", wrap = "cosh("), key("tanh", "k:tanh", wrap = "tanh("), key("exp", "k:exp", wrap = "exp("), key("abs", "k:abs", wrap = "abs(")),
-        listOf(key("nCr", "k:ncr", " nCr ", kind = 3), key("nPr", "k:npr", " nPr ", kind = 3), key("floor", "k:floor", wrap = "floor("), key("ceil", "k:ceil", wrap = "ceil("), key("round", "k:round", wrap = "round("))
+        listOf(key("C", "k:clear2", kind = 1), key("←", "k:back2", kind = 2), key("(", "k:lpar2", "("), key(")", "k:rpar2", ")"), key("÷", "k:div2", "÷", kind = 3), key("^", "k:pow2", "^", kind = 3)),
+        listOf(key("7", "k:7b", "7"), key("8", "k:8b", "8"), key("9", "k:9b", "9"), key("×", "k:mul2", "×", kind = 3), key("ln", "k:ln", wrap = "ln("), key("log", "k:log", wrap = "log(")),
+        listOf(key("4", "k:4b", "4"), key("5", "k:5b", "5"), key("6", "k:6b", "6"), key("−", "k:sub2", "−", kind = 3), key("exp", "k:exp", wrap = "exp("), key("abs", "k:abs", wrap = "abs(")),
+        listOf(key("1", "k:1b", "1"), key("2", "k:2b", "2"), key("3", "k:3b", "3"), key("+", "k:add2", "+", kind = 3), key("nCr", "k:ncr", " nCr ", kind = 3), key("nPr", "k:npr", " nPr ", kind = 3)),
+        listOf(key("0", "k:0b", "0"), key(".", "k:dot2", "."), key("Ans", "k:ans2", "Ans"), key("π", "k:pi2", "π"), key("e", "k:e2", "e"), key("mod", "k:mod2", " mod ", kind = 3)),
+        listOf(key("sinh", "k:sinh", wrap = "sinh("), key("cosh", "k:cosh", wrap = "cosh("), key("tanh", "k:tanh", wrap = "tanh("), key("floor", "k:floor", wrap = "floor("), key("ceil", "k:ceil", wrap = "ceil("), key("round", "k:round", wrap = "round("))
     )
 
     private fun buildPad(rows: List<List<K>>): LinearLayout {
@@ -299,8 +303,9 @@ class MainActivity : Activity() {
                 b.setTextSize(
                     TypedValue.COMPLEX_UNIT_SP,
                     when {
-                        isDigit -> 22f
-                        k.kind == 3 -> 19f
+                        isDigit -> 21f
+                        k.label.length > 4 -> 10f
+                        k.kind == 3 -> 17f
                         k.label.length > 3 -> 12f
                         else -> 15f
                     }

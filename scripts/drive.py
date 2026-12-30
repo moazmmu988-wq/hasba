@@ -229,28 +229,34 @@ def main():
     expect_result("1/3", "0." + "3" * 50, expect_approx="1")
     screenshot("08-one-third.png")
 
-    # ---- scientific pad ----
-    tap("k:tab2", fresh=True)
-    invalidate()
-    time.sleep(0.8)
-    screenshot("09-scientific-pad.png")
-
     # ---- DEG trig ----
     RESULT_MARK[0] = mark()
     calc(["k:3", "k:0", "k:sin"])
     expect_result("sin(30) deg", "0.5")
-    screenshot("10-sin-30-deg.png")
+    screenshot("09-sin-30-deg.png")
+
+    # ---- second pad: inverse trig ----
+    tap("k:tab2", fresh=True)
+    invalidate()
+    time.sleep(0.8)
+    screenshot("10-scientific-pad.png")
+    RESULT_MARK[0] = mark()
+    calc(["k:0b", "k:dot2", "k:5b", "k:asin"])
+    expect_result("asin(0.5) deg", "30")
+    tap("k:tab1", fresh=True)
+    invalidate()
+    time.sleep(0.5)
 
     # ---- RAD toggle ----
     tap("k:deg", fresh=True)
     invalidate()
-    line = wait_line("DEG 0", 0)
+    wait_line("DEG 0", 0)
     RESULT_MARK[0] = mark()
     calc(["k:3", "k:0", "k:sin"])
     line = wait_line("RESULT", RESULT_MARK[0])
     RESULT_MARK[0] = mark()
     head = field(line, "head")
-    if not (head.startswith("-0.98803162409286") or head.startswith("-0.9880316240928617")):
+    if not head.startswith("-0.98803162409286"):
         fail("sin(30) in RAD gave %s" % head)
     print("radians ok", head, flush=True)
     screenshot("11-sin-30-rad.png")
@@ -260,9 +266,7 @@ def main():
     calc(["k:1", "k:div", "k:0"])
     line = wait_line("ERROR", RESULT_MARK[0])
     RESULT_MARK[0] = mark()
-    print("error line:", line[-90:], flush=True)
-    if "ERROR" not in line:
-        fail("no error for division by zero")
+    print("error line:", line[-70:], flush=True)
     screenshot("12-divide-by-zero.png")
 
     # ---- memory ----
@@ -278,7 +282,6 @@ def main():
     screenshot("13-memory.png")
 
     # ---- persistence across a cold start ----
-    RESULT_MARK[0] = mark()
     adb("shell", "am", "force-stop", PKG)
     time.sleep(2)
     adb("logcat", "-c")
@@ -298,9 +301,6 @@ def main():
     crashes = r.stdout.count("FATAL EXCEPTION")
     print("CRASHES=%d" % crashes, flush=True)
     if crashes != 0:
-        for l in r.stdout.splitlines():
-            if "FATAL" in l or "hasba" in l.lower() and "Exception" in l:
-                print(l, flush=True)
         fail("crash found in logcat")
 
     print("ALL CHECKS PASSED", flush=True)
@@ -311,7 +311,7 @@ if __name__ == "__main__":
         main()
     except SystemExit:
         raise
-    except Exception as e:
+    except Exception:
         import traceback
         traceback.print_exc()
         sys.exit(1)
