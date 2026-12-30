@@ -235,19 +235,24 @@ def main():
     expect_result("sin(30) deg", "0.5")
     screenshot("09-sin-30-deg.png")
 
-    # ---- second pad: inverse trig ----
+    # ---- inverse trig, same pad ----
+    RESULT_MARK[0] = mark()
+    calc(["k:0", "k:dot", "k:5", "k:asin"])
+    expect_result("asin(0.5) deg", "30")
+    screenshot("10-asin-half.png")
+
+    # ---- second pad ----
     tap("k:tab2", fresh=True)
     invalidate()
     time.sleep(0.8)
-    screenshot("10-scientific-pad.png")
+    screenshot("11-scientific-pad.png")
     RESULT_MARK[0] = mark()
     tap("k:clear2")
-    tap("k:0b")
-    tap("k:dot2")
-    tap("k:5b")
-    tap("k:asin")
+    tap("k:7b")
+    tap("k:mod2")
+    tap("k:4b")
     tap("k:eq")
-    expect_result("asin(0.5) deg", "30")
+    expect_result("7 mod 4", "3")
     tap("k:tab1", fresh=True)
     invalidate()
     time.sleep(0.5)
@@ -264,7 +269,7 @@ def main():
     if not head.startswith("-0.98803162409286"):
         fail("sin(30) in RAD gave %s" % head)
     print("radians ok", head, flush=True)
-    screenshot("11-sin-30-rad.png")
+    screenshot("12-sin-30-rad.png")
 
     # ---- error handling ----
     RESULT_MARK[0] = mark()
@@ -272,7 +277,7 @@ def main():
     line = wait_line("ERROR", RESULT_MARK[0])
     RESULT_MARK[0] = mark()
     print("error line:", line[-70:], flush=True)
-    screenshot("12-divide-by-zero.png")
+    screenshot("13-divide-by-zero.png")
 
     # ---- memory ----
     RESULT_MARK[0] = mark()
@@ -284,7 +289,7 @@ def main():
     tap("k:mr")
     tap("k:eq")
     expect_result("memory 5", "5")
-    screenshot("13-memory.png")
+    screenshot("14-memory.png")
 
     # ---- persistence across a cold start ----
     adb("shell", "am", "force-stop", PKG)
@@ -299,7 +304,7 @@ def main():
     if h < 6:
         fail("history did not survive the restart: %d entries" % h)
     print("persistence ok: hist=%d" % h, flush=True)
-    screenshot("14-reopened.png")
+    screenshot("15-reopened.png")
 
     # ---- crashes ----
     r = adb("logcat", "-d")
