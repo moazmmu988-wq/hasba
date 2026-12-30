@@ -210,6 +210,7 @@ class MathTest {
         assertTrue(shown.truncated)
         assertEquals(30103, shown.digits)
         assertTrue(shown.text.contains("إجمالي 30103 رقم"))
+        assertTrue(shown.text.startsWith("إجمالي"))
         assertTrue(shown.plain.length == 30103)
     }
 }

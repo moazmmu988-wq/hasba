@@ -271,7 +271,7 @@ class MainActivity : Activity() {
         K(label, desc, text, wrap, kind)
 
     private fun pageOne(): List<List<K>> = listOf(
-        listOf(key("C", "k:clear", kind = 1), key("←", "k:back", kind = 2), key("(", "k:lpar", "("), key(")", "k:rpar", ")"), key("÷", "k:div", "÷", kind = 3), key("^", "k:pow", "^", kind = 3)),
+        listOf(key("C", "k:clear", kind = 1), key("مسح", "k:back", kind = 2), key("(", "k:lpar", "("), key(")", "k:rpar", ")"), key("÷", "k:div", "÷", kind = 3), key("^", "k:pow", "^", kind = 3)),
         listOf(key("7", "k:7", "7"), key("8", "k:8", "8"), key("9", "k:9", "9"), key("×", "k:mul", "×", kind = 3), key("√", "k:sqrt", wrap = "√("), key("∛", "k:cbrt", wrap = "∛(")),
         listOf(key("4", "k:4", "4"), key("5", "k:5", "5"), key("6", "k:6", "6"), key("−", "k:sub", "−", kind = 3), key("%", "k:pct", "%"), key("x!", "k:fact", "!")),
         listOf(key("1", "k:1", "1"), key("2", "k:2", "2"), key("3", "k:3", "3"), key("+", "k:add", "+", kind = 3), key("mod", "k:mod", " mod ", kind = 3), key("1/x", "k:inv", wrap = "1/(")),
@@ -280,7 +280,7 @@ class MainActivity : Activity() {
     )
 
     private fun pageTwo(): List<List<K>> = listOf(
-        listOf(key("C", "k:clear2", kind = 1), key("←", "k:back2", kind = 2), key("(", "k:lpar2", "("), key(")", "k:rpar2", ")"), key("÷", "k:div2", "÷", kind = 3), key("^", "k:pow2", "^", kind = 3)),
+        listOf(key("C", "k:clear2", kind = 1), key("مسح", "k:back2", kind = 2), key("(", "k:lpar2", "("), key(")", "k:rpar2", ")"), key("÷", "k:div2", "÷", kind = 3), key("^", "k:pow2", "^", kind = 3)),
         listOf(key("7", "k:7b", "7"), key("8", "k:8b", "8"), key("9", "k:9b", "9"), key("×", "k:mul2", "×", kind = 3), key("ln", "k:ln", wrap = "ln("), key("log", "k:log", wrap = "log(")),
         listOf(key("4", "k:4b", "4"), key("5", "k:5b", "5"), key("6", "k:6b", "6"), key("−", "k:sub2", "−", kind = 3), key("exp", "k:exp", wrap = "exp("), key("abs", "k:abs", wrap = "abs(")),
         listOf(key("1", "k:1b", "1"), key("2", "k:2b", "2"), key("3", "k:3b", "3"), key("+", "k:add2", "+", kind = 3), key("nCr", "k:ncr", " nCr ", kind = 3), key("nPr", "k:npr", " nPr ", kind = 3)),
@@ -402,18 +402,58 @@ class MainActivity : Activity() {
     // ---------------- memory ----------------
 
     private fun memoryAction(act: String) {
-        val cur = try { BigDecimal(lastPlain) } catch (e: Exception) { BigDecimal.ZERO }
         when (act) {
-            "mc" -> store.memory = "0"
+            "mc" -> {
+                store.memory = "0"
+                reportMemory(act)
+            }
             "mr" -> {
                 val m = store.memory
                 if (justEvaluated) { expr = ""; justEvaluated = false }
                 expr += (if (Fmt.digitCount(m) > 1000) "M" else m)
+                refreshExpr()
+                reportMemory(act)
             }
-            "mplus" -> store.memory = Fmt.plain(store.memValue().add(cur))
-            "mminus" -> store.memory = Fmt.plain(store.memValue().subtract(cur))
+            else -> {
+                val e = expr.trim()
+                if (e.isEmpty()) {
+                    applyMemory(act, lastPlain)
+                    return
+                }
+                if (busy) return
+                busy = true
+                val ctx = Ctx(store.deg, store.ansValue(), store.memValue())
+                worker.execute {
+                    var plain: String? = null
+                    var err: String? = null
+                    try {
+                        val v = Expr.eval(e, ctx)
+                        val shown = if (v.approx) v.v.round(BigMath.MC50) else v.v
+                        plain = Fmt.plain(shown)
+                    } catch (ce: CalcError) {
+                        err = ce.message
+                    } catch (t: Throwable) {
+                        err = Msg.SYNTAX
+                    }
+                    handler.post {
+                        busy = false
+                        val p = plain
+                        if (p == null) showError(err ?: Msg.SYNTAX) else applyMemory(act, p)
+                    }
+                }
+            }
         }
-        refreshExpr()
+    }
+
+    private fun applyMemory(act: String, value: String) {
+        val cur = try { BigDecimal(value) } catch (e: Exception) { BigDecimal.ZERO }
+        store.memory = Fmt.plain(
+            if (act == "mplus") store.memValue().add(cur) else store.memValue().subtract(cur)
+        )
+        reportMemory(act)
+    }
+
+    private fun reportMemory(act: String) {
         Log.i(TAG, "MEM act=$act value_sha=${sha(store.memory)} value_len=${store.memory.length}")
         Toast.makeText(this, "الذاكرة: ${Fmt.short(Fmt.grouped(store.memory), 24)}", Toast.LENGTH_SHORT).show()
     }
@@ -479,11 +519,13 @@ class MainActivity : Activity() {
     }
 
     private fun showResult(v: BigDecimal, approx: Boolean) {
+        resultText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 30f)
         val shown = Fmt.shown(v)
         resultText.text = if (approx && !shown.truncated) "≈ " + shown.text else shown.text
     }
 
     private fun showError(msg: String) {
+        resultText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
         resultText.text = msg
         statusText.text = "خطأ"
         Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
