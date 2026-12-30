@@ -34,7 +34,10 @@ jobs:
           mkdir -p out
           find app/build/outputs/apk/release -name "*.apk" -exec cp {} out/hasba.apk \;
           ls -l out
-          $ANDROID_HOME/build-tools/*/aapt2 dump badging out/hasba.apk | head -20 || true
+          AAPT2="$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)aapt2"
+          "$AAPT2" dump badging out/hasba.apk | head -25
+          echo "--- permissions in the built APK ---"
+          "$AAPT2" dump permissions out/hasba.apk
       - uses: actions/upload-artifact@v4
         with:
           name: apk

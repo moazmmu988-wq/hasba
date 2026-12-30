@@ -58,6 +58,7 @@ android {
 }
 
 dependencies {
-    implementation("androidx.core:core-ktx:1.13.1")
+    // no runtime dependencies: plain Android framework classes only, so the app asks for no
+    // permissions and ships no background components
     testImplementation("junit:junit:4.13.2")
 }
