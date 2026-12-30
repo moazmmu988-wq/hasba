@@ -507,8 +507,10 @@ class MainActivity : Activity() {
         store.ans = plain
         showResult(v.v, v.approx)
         val digits = Fmt.digitCount(plain)
+        val truncated = digits > Fmt.MAX_SHOWN_DIGITS
         statusText.text = buildString {
             append("$ms م.ث · $digits رقم")
+            if (truncated) append(" · أول ${Fmt.HEAD} وآخر ${Fmt.TAIL}")
             if (v.approx) append(" · تقريبي")
         }
         store.pushHistory(e, plain)
@@ -519,8 +521,8 @@ class MainActivity : Activity() {
     }
 
     private fun showResult(v: BigDecimal, approx: Boolean) {
-        resultText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 30f)
         val shown = Fmt.shown(v)
+        resultText.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (shown.truncated) 22f else 30f)
         resultText.text = if (approx && !shown.truncated) "≈ " + shown.text else shown.text
     }
 
@@ -587,6 +589,7 @@ class MainActivity : Activity() {
             .create()
         dialogRef = dlg
         dlg.show()
+        dlg.window?.setBackgroundDrawable(rounded(CARD, 20))
         Log.i(TAG, "HISTOPEN n=${list.size}")
     }
 

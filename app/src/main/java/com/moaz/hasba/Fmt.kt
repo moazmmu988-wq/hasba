@@ -46,7 +46,7 @@ object Fmt {
             val head = body.take(HEAD)
             val tail = body.takeLast(TAIL)
             val sign = if (neg) "-" else ""
-            val text = "إجمالي $digits رقم — أول $HEAD وآخر $TAIL\n\n$sign$head…$tail"
+            val text = "$sign$head…$tail"
             return Shown(text, p, digits, true)
         }
         return Shown(grouped(p), p, digits, false)

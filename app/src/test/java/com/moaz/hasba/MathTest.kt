@@ -209,8 +209,8 @@ class MathTest {
         val shown = Fmt.shown(v.v)
         assertTrue(shown.truncated)
         assertEquals(30103, shown.digits)
-        assertTrue(shown.text.contains("إجمالي 30103 رقم"))
-        assertTrue(shown.text.startsWith("إجمالي"))
+        assertTrue(shown.text.contains("…"))
+        assertTrue(shown.text.startsWith("9990020930"))
         assertTrue(shown.plain.length == 30103)
     }
 }
