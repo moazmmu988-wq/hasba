@@ -104,9 +104,15 @@ class MathTest {
     }
 
     @Test
-    fun asinInDegrees() {
-        val d = Fmt.plain(ev("asin(0.5)").v).toDouble()
-        assertTrue("asin(0.5) in degrees was " + d, Math.abs(d - 30.0) < 1e-20)
+    fun asinInDegreesIsExactlyThirty() {
+        val v = ev("asin(0.5)")
+        assertEquals("30", Fmt.plain(v.v.round(BigMath.MC50)))
+    }
+
+    @Test
+    fun acosAndAtanInDegrees() {
+        assertEquals("60", Fmt.plain(ev("acos(0.5)").v.round(BigMath.MC50)))
+        assertEquals("45", Fmt.plain(ev("atan(1)").v.round(BigMath.MC50)))
     }
 
     // ---- roots, logs ----

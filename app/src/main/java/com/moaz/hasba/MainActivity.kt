@@ -436,8 +436,10 @@ class MainActivity : Activity() {
             try {
                 val v = Expr.eval(e, ctx)
                 val ms = (System.nanoTime() - t0) / 1_000_000
-                val plain = Fmt.plain(v.v)
-                handler.post { onResult(e, v, plain, ms) }
+                // approximate results are shown to 50 significant digits, exact ones keep every digit
+                val shownValue = if (v.approx) v.v.round(BigMath.MC50) else v.v
+                val plain = Fmt.plain(shownValue)
+                handler.post { onResult(e, Val(shownValue, v.approx), plain, ms) }
             } catch (ce: CalcError) {
                 val ms = (System.nanoTime() - t0) / 1_000_000
                 handler.post {

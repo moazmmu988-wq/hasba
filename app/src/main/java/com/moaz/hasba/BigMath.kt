@@ -387,10 +387,11 @@ object BigMath {
         return snap(sum)
     }
 
+    /** Rounds a transcendental result to the 50 significant digits we show, and kills values that
+     *  are only noise away from zero (sin 180, cos 90 ...). */
     private fun snap(v: BigDecimal): BigDecimal {
-        if (v.abs().compareTo(BigDecimal("1E-45")) < 0) return ZERO
-        val r = v.setScale(45, RoundingMode.HALF_UP).stripTrailingZeros()
-        return if (r.abs().compareTo(BigDecimal("1E-40")) < 0) ZERO else r
+        if (v.abs().compareTo(BigDecimal("1E-60")) < 0) return ZERO
+        return v.round(MC50).stripTrailingZeros()
     }
 
     fun toRad(deg: BigDecimal): BigDecimal = deg.multiply(PI, MC80).divide(BigDecimal(180), MC80)
@@ -441,7 +442,7 @@ object BigMath {
         var r = sum.multiply(BigDecimal(mult), MC80)
         if (invert) r = HALF_PI.subtract(r, MC80)
         if (neg) r = r.negate()
-        return snap(r)
+        return r.round(MC80).stripTrailingZeros()
     }
 
     fun asin(x: BigDecimal): BigDecimal {
