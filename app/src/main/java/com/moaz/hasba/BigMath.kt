@@ -221,7 +221,7 @@ object BigMath {
         // initial guess from magnitude
         val mag = x.abs().precision() - x.abs().scale()
         var guess: BigDecimal = if (mag > 0) {
-            BigDecimal(BigInteger.ONE.scaleByPowerOfTen(Math.floorDiv(mag, k) + 1))
+            BigDecimal.ONE.scaleByPowerOfTen(Math.floorDiv(mag, k) + 1)
         } else {
             ONE
         }

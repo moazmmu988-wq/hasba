@@ -120,7 +120,7 @@ class MathTest {
 
     @Test
     fun sqrtTwoHasFiftyDigits() {
-        assertEquals("1.41421356237309504880168872420969807856967187537694", Fmt.plain(ev("sqrt(2)").v).take(51))
+        assertEquals("1.41421356237309504880168872420969807856967187537694", Fmt.plain(ev("sqrt(2)").v).take(52))
     }
 
     @Test
